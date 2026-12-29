@@ -435,7 +435,7 @@ fn default_library_names() List[String] {
 	return match os() {
 		Os.Linux => ["libsqlite3.so.0", "libsqlite3.so"]
 		Os.Macos => ["libsqlite3.dylib", "/usr/lib/libsqlite3.dylib"]
-		Os.Windows => ["sqlite3.dll", "winsqlite3.dll"]
+		Os.Windows => ["winsqlite3.dll", "sqlite3.dll"]
 		Os.Other => ["libsqlite3.so.0", "libsqlite3.so"]
 	}
 }

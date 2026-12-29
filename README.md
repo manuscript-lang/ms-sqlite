@@ -10,7 +10,7 @@ A `libsqlite3` shared library on the host (or pass a custom path via `OpenOption
 
 - **Linux:** `libsqlite3.so.0` or `libsqlite3.so` (e.g. `apt install libsqlite3-0`)
 - **macOS:** `/usr/lib/libsqlite3.dylib` (preinstalled with macOS)
-- **Windows:** `sqlite3.dll` or `winsqlite3.dll` (preinstalled on Windows 10/11)
+- **Windows:** `winsqlite3.dll` (preinstalled in `System32` on Windows 10/11/Server) or `sqlite3.dll`
 
 Passing `OpenOptions(library_path: "")` resolves SQLite symbols from the running executable instead (`open_program()`), for applications that statically link `libsqlite3`.
 
