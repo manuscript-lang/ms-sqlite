@@ -1,0 +1,7 @@
+[project]
+name = "sqlite"
+source = "./src"
+effects = ["ffi"]
+
+[aliases]
+"@sqlite" = "./src"

@@ -1,0 +1,56 @@
+name: Test
+
+# Runs against the platform's libsqlite3 on Linux, macOS, and Windows.
+on:
+  schedule:
+    - cron: '47 3 * * *'
+  workflow_dispatch:
+    inputs:
+      ms_ref:
+        description: Branch, tag or commit of manuscript-lang/manuscript to build ms from.
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: linux, runner: ubuntu-24.04, arch: amd64, shell: bash}
+          - {os: darwin, runner: macos-15, arch: arm64, shell: bash}
+          - {os: windows, runner: windows-2025, arch: amd64, shell: 'msys2 {0}'}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: manuscript-lang/manuscript
+          ref: ${{ inputs.ms_ref || 'main' }}
+      - uses: actions/checkout@v7
+        with:
+          path: sqlite
+      - uses: ./.github/actions/toolchain
+      - name: Ensure sqlite3 shared library
+        if: matrix.os == 'linux'
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-0
+      - name: Build ms
+        run: |
+          cmake --preset release
+          cmake --build --preset release
+      - name: Test ms-sqlite
+        shell: bash
+        run: |
+          ms="$PWD/.artifacts/build/release/src/cli/ms"
+          cd sqlite
+          "$ms" check --deny-warnings
+          "$ms" test
+          "$ms" test --build-type Release
+          MS="$ms" bash tests/consumer/run.sh
