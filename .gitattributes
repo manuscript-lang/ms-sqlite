@@ -1,0 +1,2 @@
+# Manuscript source and tests expect LF line endings on every platform.
+* text=auto eol=lf
